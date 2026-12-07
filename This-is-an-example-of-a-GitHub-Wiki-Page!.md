@@ -1,4 +1,4 @@
-# Welcome to the Example Wiki PAge
+# Welcome to the Example Wiki Page
 
 [Here we would write a one-to-two sentence summary of what the project does and who it is for.]
 
