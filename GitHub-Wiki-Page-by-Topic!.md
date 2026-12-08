@@ -32,7 +32,7 @@ flowchart LR
 
     subgraph Constructed Variables
         V1[WHO Z-Scores<br/>WLZ, LAZ]
-        V2[Nutritional Status Flags<br/>MAM/SAM & Moderate/Severe Stunting]
+        V2[Nutritional Status Flags<br/>Moderate/Severe Wasting or Stunting<br/>Concurrent WaSt]
     end
 
     A --> T2
