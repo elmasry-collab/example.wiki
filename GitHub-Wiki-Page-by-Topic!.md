@@ -44,6 +44,8 @@ flowchart LR
     V1 --> V2
     B --> V2
     V2 --> V3
+```
+
 ---
 ## 2. Methodological Decisions Log
 
