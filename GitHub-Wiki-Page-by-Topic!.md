@@ -51,7 +51,7 @@ Key analytical choices made during data cleaning and variable construction:
 | Variable / Domain | Decision Made | Rationale | Edge Cases / Exclusions |
 | :--- | :--- | :--- | :--- |
 | **Age Calculation** | Computed in exact days (`visit_date - dob`) rather than completed months. | Required for accurate WHO Child Growth Standards lookup tables. | Records missing exact DOB default to the 15th of the birth month (`n = 14`). |
-| **Biologically Implausible Values (BIV)** | Flagged and set to `NA` using standard WHO cutoffs (e.g., `HAZ < -6` or `> +6`). | Prevents extreme data-entry errors from skewing population means. | Flagged rows are preserved in `raw_flagged_audit.csv`. |
+| **Biologically Implausible Values (BIV)** | Flagged and set to `NA` using standard WHO cutoffs (e.g., `LAZ < -6` or `> +6`). | Prevents extreme data-entry errors from skewing population means. | Flagged rows are preserved in `raw_flagged_audit.csv`. |
 
 ---
 
@@ -82,11 +82,11 @@ How constructed variables intersect to define the primary study outcome (`compos
 
 ```mermaid
 graph TD
-    Start[Start: Valid WHZ, HAZ & Edema Status] --> Q1{Severe Wasting WHZ < -3 SD<br/>OR Edema OR Severe Stunting HAZ < -3 SD?}
+    Start[Start: Valid WLZ, LAZ & Edema Status] --> Q1{Severe Wasting WLZ < -3 SD<br/>OR Edema OR Severe Stunting LAZ < -3 SD?}
     Q1 -- Yes --> High[Tier 3: High Risk / Severe Malnutrition]
-    Q1 -- No --> Q2{Concurrent Moderate Wasting & Stunting<br/>WHZ < -2 SD AND HAZ < -2 SD?}
+    Q1 -- No --> Q2{Concurrent Moderate Wasting & Stunting<br/>WLZ < -2 SD AND LAZ < -2 SD?}
     Q2 -- Yes --> High
-    Q2 -- No --> Q3{Single Moderate Deficit<br/>WHZ < -2 SD OR HAZ < -2 SD?}
+    Q2 -- No --> Q3{Single Moderate Deficit<br/>WLZ < -2 SD OR LAZ < -2 SD?}
     Q3 -- Yes --> Mod[Tier 2: Moderate Risk]
     Q3 -- No --> Low[Tier 1: Normal Growth]
 ```
