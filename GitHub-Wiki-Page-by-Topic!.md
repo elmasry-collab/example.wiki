@@ -22,12 +22,10 @@ The diagram below illustrates how raw child growth measurements and clinical sig
 flowchart LR
     subgraph Raw Inputs
         A[Raw Anthropometrics<br/>Weight, Length/Height, Age, Sex]
-        B[Clinical Assessment<br/>Bilateral Pitting Edema, MUAC]
-        C[Measurement Metadata<br/>Measuring Position: Lying vs. Standing]
+        B[Clinical Assessment<br/> MUAC]
     end
 
     subgraph Transformations
-        T1[Recumbent Length / Standing Height<br/>Standardization & Unit Checks]
         T2[WHO 2006 BIV Flagging<br/>Outlier Trimming]
     end
 
@@ -36,9 +34,7 @@ flowchart LR
         V2[Nutritional Status Flags<br/>MAM/SAM & Moderate/Severe Stunting]
     end
 
-    A --> T1
-    C --> T1
-    T1 --> T2
+    A --> T2
     T2 --> V1
     V1 --> V2
     B --> V2
