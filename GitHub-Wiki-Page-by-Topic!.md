@@ -92,9 +92,9 @@ graph TD
 ```
 
 ### Summary Cross-Tabulation Rules
-* **Tier 1 (Low Risk):** Normal anthropometric indices (`≥ -2 SD`) **AND** `WHO-5 > 28`.
-* **Tier 2 (Moderate Risk):** Single moderate anthropometric deficit **OR** isolated severe psychological distress (`WHO-5 ≤ 28`).
-* **Tier 3 (High Risk):** Any severe anthropometric deficit (`< -3 SD`) **OR** co-occurring moderate deficit with `WHO-5 < 50`.
+* **Tier 1 (Low Risk):** Normal anthropometric indices (`≥ -2 SD`) **AND** `MUAC <115mm`.
+* **Tier 2 (Moderate Risk):** Single moderate anthropometric deficit **OR** acute malnutrition (`MUAC <115mm`).
+* **Tier 3 (High Risk):** Any severe anthropometric deficit (`< -3 SD`) **OR** co-occurring acute malnutrition with `MUAC <115mm`.
 
 ---
 
