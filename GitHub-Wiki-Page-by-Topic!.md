@@ -1,6 +1,8 @@
-# Welcome to the Example Wiki Page
+# Welcome to the Example Wiki Page by Topic - child wasting and stunting
 
-[Here we would write a one-to-two sentence summary of what the project does and who it is for.]
+# Child Wasting and Stunting: Constructed Data & Derived Variables
+
+This wiki documents the anthropometric data pipeline, WHO growth standard calculations, and derived nutritional indicators used to classify acute (wasting) and chronic (stunting) malnutrition in children under 5 years of age. It is designed for epidemiologists, data analysts, and public health researchers working with the survey and clinical datasets in this repository.
 
 > **Looking for the quick overview?** Head back to the [main repository README](https://github.com/OWNER/REPO#readme).
 
@@ -8,46 +10,43 @@
 
 # Constructed Data & Derived Variables
 
-This page documents all derived variables, composite scores, and analytical transformations constructed from raw survey/clinical inputs. It captures the methodological decisions, WHO scoring standards applied, and how core variables intersect.
+This page documents all derived anthropometric variables, WHO Z-scores, and composite malnutrition indicators constructed from raw child growth measurements. It captures the data cleaning rules, WHO Child Growth Standards applied, and how wasting and stunting intersect (concurrent wasting and stunting, or WaSt).
 
-> **Source Code:** Transformation scripts live in [`/scripts/construct_variables.R`](https://github.com/OWNER/REPO/blob/main/scripts/construct_variables.R) (or `.py`).
+> **Source Code:** Transformation scripts live in [`/scripts/construct_anthropometrics.R`](https://github.com/OWNER/REPO/blob/main/scripts/construct_anthropometrics.R) (or `.py`).
 
 ---
 
 ## 1. Variable Construction Overview
 
-The diagram below illustrates how raw input fields combine to produce our primary analytical indicators and composite WHO scores.
+The diagram below illustrates how raw child growth measurements and clinical signs combine to produce continuous WHO Z-scores, categorical malnutrition flags, and concurrent wasting-and-stunting indicators.
 
 ```mermaid
 flowchart LR
     subgraph Raw Inputs
-        A[Raw Anthropometrics<br/>Weight, Height, Age, Sex]
-        B[Questionnaire Items<br/>Q1-Q12 Responses]
-        C[Clinical Lab Values<br/>Biomarker A & B]
+        A[Raw Anthropometrics<br/>Weight, Length/Height, Age, Sex]
+        B[Clinical Assessment<br/>Bilateral Pitting Edema, MUAC]
+        C[Measurement Metadata<br/>Measuring Position: Lying vs. Standing]
     end
 
     subgraph Transformations
-        T1[Outlier Trimming &<br/>Unit Standardization]
-        T2[Missing Data Imputation<br/>Rule: >=80% items answered]
+        T1[Recumbent Length / Standing Height<br/>Standardization & Unit Checks]
+        T2[WHO 2006 BIV Flagging<br/>Outlier Trimming]
     end
 
     subgraph Constructed Variables
-        V1[WHO Z-Scores<br/>HAZ, WAZ, WHZ]
-        V2[Composite Index<br/>0-100 Scaled Score]
-        V3[Risk Stratification<br/>Low / Moderate / High]
+        V1[WHO Z-Scores<br/>WHZ/WLZ, HAZ/LAZ]
+        V2[Nutritional Status Flags<br/>MAM/SAM & Moderate/Severe Stunting]
+        V3[Composite Malnutrition Tier<br/>Concurrent WaSt & Severity]
     end
 
     A --> T1
-    T1 --> V1
-    B --> T2
-    T2 --> V2
-    V1 --> V3
+    C --> T1
+    T1 --> T2
+    T2 --> V1
+    V1 --> V2
+    B --> V2
     V2 --> V3
-    C --> V3
-```
-
 ---
-
 ## 2. Methodological Decisions Log
 
 Key analytical choices made during data cleaning and variable construction:
@@ -57,6 +56,7 @@ Key analytical choices made during data cleaning and variable construction:
 | **Age Calculation** | Computed in exact days (`visit_date - dob`) rather than completed months. | Required for accurate WHO Child Growth Standards lookup tables. | Records missing exact DOB default to the 15th of the birth month (`n = 14`). |
 | **Biologically Implausible Values (BIV)** | Flagged and set to `NA` using standard WHO cutoffs (e.g., `HAZ < -6` or `> +6`). | Prevents extreme data-entry errors from skewing population means. | Flagged rows are preserved in `raw_flagged_audit.csv`. |
 | **Composite Scoring** | Prorated mean used if ≤20% of subscale items are missing; otherwise coded `NA`. | Balances sample retention with scale validity. | Respondents missing anchor item `Q4` are excluded regardless. |
+
 
 ---
 
@@ -88,15 +88,13 @@ How constructed variables intersect to define the primary study outcome (`compos
 
 ```mermaid
 graph TD
-    Start[Start: Valid WHO Z-Score & WHO-5 Score] --> Q1{Any Severe WHO<br/>Z-Score < -3 SD?}
-    Q1 -- Yes --> High[Tier 3: High Risk]
-    Q1 -- No --> Q2{Moderate Z-Score<br/>-3 to -2 SD?}
-    Q2 -- Yes --> Q3{WHO-5 Score < 50?}
-    Q2 -- No --> Q4{WHO-5 Score <= 28?}
-    Q3 -- Yes --> High
-    Q3 -- No --> Mod[Tier 2: Moderate Risk]
-    Q4 -- Yes --> Mod
-    Q4 -- No --> Low[Tier 1: Low Risk]
+    Start[Start: Valid WHZ, HAZ & Edema Status] --> Q1{Severe Wasting WHZ < -3 SD<br/>OR Edema OR Severe Stunting HAZ < -3 SD?}
+    Q1 -- Yes --> High[Tier 3: High Risk / Severe Malnutrition]
+    Q1 -- No --> Q2{Concurrent Moderate Wasting & Stunting<br/>WHZ < -2 SD AND HAZ < -2 SD?}
+    Q2 -- Yes --> High
+    Q2 -- No --> Q3{Single Moderate Deficit<br/>WHZ < -2 SD OR HAZ < -2 SD?}
+    Q3 -- Yes --> Mod[Tier 2: Moderate Risk]
+    Q3 -- No --> Low[Tier 1: Normal Growth]
 ```
 
 ### Summary Cross-Tabulation Rules
