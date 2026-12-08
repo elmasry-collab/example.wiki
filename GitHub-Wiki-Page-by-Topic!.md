@@ -82,7 +82,7 @@ How constructed variables intersect to define the primary study outcome (`compos
 
 ```mermaid
 graph TD
-    Start[Start: Valid WLZ, LAZ & Edema Status] --> Q1{Severe Wasting WLZ < -3 SD<br/>OR Edema OR Severe Stunting LAZ < -3 SD?}
+    Start[Start: Valid WLZ, LAZ] --> Q1{Severe Wasting WLZ < -3 SD<br/>OR MUAC<115mm OR Severe Stunting LAZ < -3 SD?}
     Q1 -- Yes --> High[Tier 3: High Risk / Severe Malnutrition]
     Q1 -- No --> Q2{Concurrent Moderate Wasting & Stunting<br/>WLZ < -2 SD AND LAZ < -2 SD?}
     Q2 -- Yes --> High
