@@ -27,6 +27,7 @@ flowchart LR
 
     subgraph Transformations
         T2[WHO 2006 BIV Flagging<br/>Outlier Trimming]
+        T3[Outlier Trimming]
     end
 
     subgraph Constructed Variables
@@ -35,9 +36,11 @@ flowchart LR
     end
 
     A --> T2
-    B --> T2
+    B --> T3
     T2 --> V1
     V1 --> V2
+    T3 --> V2
+    
 ```
 
 ---
