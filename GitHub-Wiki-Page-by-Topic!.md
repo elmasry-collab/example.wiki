@@ -35,9 +35,9 @@ flowchart LR
     end
 
     A --> T2
+    B --> T2
     T2 --> V1
     V1 --> V2
-    B --> V2
 ```
 
 ---
