@@ -113,5 +113,5 @@ To embed distribution plots, correlation matrices, or intersection heatmaps gene
 ---
 
 ## Need Help?
-* **Found a bug?** Open an issue using our [Bug Report Template](https://github.com/OWNER/REPO/issues/new/choose).
+* **Found a bug?** Open an issue using our [Bug Report Template](https://github.com/elmasry-collab/example/issues).
 * **Have a question or idea?** Join the conversation in [GitHub Discussions](https://github.com/OWNER/REPO/discussions).
