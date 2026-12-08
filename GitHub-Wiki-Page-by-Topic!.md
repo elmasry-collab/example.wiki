@@ -1,6 +1,6 @@
 # Child Wasting and Stunting: Constructed Data & Derived Variables
 
-This wiki documents the anthropometric data pipeline, WHO growth standard calculations, and derived nutritional indicators used to classify acute (wasting) and chronic (stunting) malnutrition in children under 5 years of age. It is designed for epidemiologists, data analysts, and public health researchers working with the survey and clinical datasets in this repository.
+This wiki documents the anthropometric data pipeline, WHO growth standard calculations, and derived nutritional indicators used to classify acute (wasting) and chronic (stunting) malnutrition in children under 1 year of age. It is designed for epidemiologists, data analysts, and public health researchers working with the survey and clinical datasets in this repository.
 
 > **Looking for the quick overview?** Head back to the [main repository README](https://github.com/OWNER/REPO#readme).
 
@@ -8,7 +8,7 @@ This wiki documents the anthropometric data pipeline, WHO growth standard calcul
 
 # Constructed Data & Derived Variables
 
-This page documents all derived anthropometric variables, WHO Z-scores, and composite malnutrition indicators constructed from raw child growth measurements. It captures the data cleaning rules, WHO Child Growth Standards applied, and how wasting and stunting intersect (concurrent wasting and stunting, or WaSt).
+This page documents all derived anthropometric variables, WHO Z-scores, and malnutrition indicators constructed from raw child growth measurements. It captures the data cleaning rules, WHO Child Growth Standards applied, and how wasting and stunting intersect (concurrent wasting and stunting, or WaSt).
 
 > **Source Code:** Transformation scripts live in [`/scripts/construct_anthropometrics.R`](https://github.com/OWNER/REPO/blob/main/scripts/construct_anthropometrics.R) (or `.py`).
 
@@ -32,9 +32,8 @@ flowchart LR
     end
 
     subgraph Constructed Variables
-        V1[WHO Z-Scores<br/>WHZ/WLZ, HAZ/LAZ]
+        V1[WHO Z-Scores<br/>WLZ, LAZ]
         V2[Nutritional Status Flags<br/>MAM/SAM & Moderate/Severe Stunting]
-        V3[Composite Malnutrition Tier<br/>Concurrent WaSt & Severity]
     end
 
     A --> T1
@@ -43,7 +42,6 @@ flowchart LR
     T2 --> V1
     V1 --> V2
     B --> V2
-    V2 --> V3
 ```
 
 ---
@@ -55,8 +53,6 @@ Key analytical choices made during data cleaning and variable construction:
 | :--- | :--- | :--- | :--- |
 | **Age Calculation** | Computed in exact days (`visit_date - dob`) rather than completed months. | Required for accurate WHO Child Growth Standards lookup tables. | Records missing exact DOB default to the 15th of the birth month (`n = 14`). |
 | **Biologically Implausible Values (BIV)** | Flagged and set to `NA` using standard WHO cutoffs (e.g., `HAZ < -6` or `> +6`). | Prevents extreme data-entry errors from skewing population means. | Flagged rows are preserved in `raw_flagged_audit.csv`. |
-| **Composite Scoring** | Prorated mean used if ≤20% of subscale items are missing; otherwise coded `NA`. | Balances sample retention with scale validity. | Respondents missing anchor item `Q4` are excluded regardless. |
-
 
 ---
 
@@ -76,9 +72,8 @@ Continuous WHO scores are discretized into standard clinical categories for subg
 
 | Indicator | Variable Name | Normal | Moderate | Severe |
 | :--- | :--- | :--- | :--- | :--- |
-| **Stunting (Height-for-Age)** | `who_haz_cat` | $\ge -2.0\text{ SD}$ | $-3.0\text{ to } < -2.0\text{ SD}$ | $< -3.0\text{ SD}$ |
-| **Wasting (Weight-for-Height)** | `who_whz_cat` | $\ge -2.0\text{ SD}$ | $-3.0\text{ to } < -2.0\text{ SD}$ | $< -3.0\text{ SD}$ |
-| **WHO-5 Well-Being Index** | `who5_raw` / `who5_pct` | Raw sum `0–25` multiplied by `4` (`0–100` scale). | Score `< 50` indicates poor well-being. | Score `≤ 28` flags likely depression. |
+| **Stunting (Length-for-Age)** | `who_laz_cat` | $\ge -2.0\text{ SD}$ | $-3.0\text{ to } < -2.0\text{ SD}$ | $< -3.0\text{ SD}$ |
+| **Wasting (Weight-for-Length)** | `who_wlz_cat` | $\ge -2.0\text{ SD}$ | $-3.0\text{ to } < -2.0\text{ SD}$ | $< -3.0\text{ SD}$ |
 
 ---
 
@@ -113,7 +108,7 @@ To embed distribution plots, correlation matrices, or intersection heatmaps gene
 
 ```markdown
 ![Variable Intersection Heatmap](assets/who_score_intersection_heatmap.png)
-*Figure 1: Joint distribution of WHO-5 scores across HAZ categories (N = 1,240).*
+*Figure 1: Distribution of WLZ and LAZ categories across sites (N = 1,240).*
 ```
 
 ---
