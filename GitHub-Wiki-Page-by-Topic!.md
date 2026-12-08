@@ -1,5 +1,3 @@
-# Welcome to the Example Wiki Page by Topic - child wasting and stunting
-
 # Child Wasting and Stunting: Constructed Data & Derived Variables
 
 This wiki documents the anthropometric data pipeline, WHO growth standard calculations, and derived nutritional indicators used to classify acute (wasting) and chronic (stunting) malnutrition in children under 5 years of age. It is designed for epidemiologists, data analysts, and public health researchers working with the survey and clinical datasets in this repository.
